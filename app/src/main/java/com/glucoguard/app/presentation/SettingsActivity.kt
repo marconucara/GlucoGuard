@@ -301,6 +301,7 @@ fun ThresholdSettingsScreen(settingsManager: com.glucoguard.app.util.SettingsMan
     var dHigh by remember { mutableStateOf(settingsManager.dndHigh.toString()) }
     var noDataThreshold by remember { mutableStateOf(settingsManager.noDataThresholdMin.toString()) }
     var silenceWhileCharging by remember { mutableStateOf(settingsManager.silenceAlarmsWhileCharging) }
+    var shakeToSnooze by remember { mutableStateOf(settingsManager.shakeToSnooze) }
 
     ScalingLazyColumn(
         state = rememberScalingLazyListState(),
@@ -327,6 +328,14 @@ fun ThresholdSettingsScreen(settingsManager: com.glucoguard.app.util.SettingsMan
                 label = { Text(stringResource(R.string.settings_silence_while_charging), style = MaterialTheme.typography.labelSmall) }
             )
         }
+        item {
+            SwitchButton(
+                checked = shakeToSnooze,
+                onCheckedChange = { shakeToSnooze = it },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                label = { Text(stringResource(R.string.settings_shake_to_snooze), style = MaterialTheme.typography.labelSmall) }
+            )
+        }
 
         item {
             Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -340,13 +349,14 @@ fun ThresholdSettingsScreen(settingsManager: com.glucoguard.app.util.SettingsMan
                     val dh = dHigh.toIntOrNull() ?: settingsManager.dndHigh
                     val ndt = noDataThreshold.toIntOrNull() ?: settingsManager.noDataThresholdMin
                     
-                    Log.i("SettingsActivity", "Saving thresholds: N[$nl-$nh], DND[$dl-$dh], NoData: $ndt, SilenceWhileCharging: $silenceWhileCharging")
+                    Log.i("SettingsActivity", "Saving thresholds: N[$nl-$nh], DND[$dl-$dh], NoData: $ndt, SilenceWhileCharging: $silenceWhileCharging, ShakeToSnooze: $shakeToSnooze")
                     settingsManager.normalLow = nl
                     settingsManager.normalHigh = nh
                     settingsManager.dndLow = dl
                     settingsManager.dndHigh = dh
                     settingsManager.noDataThresholdMin = ndt
                     settingsManager.silenceAlarmsWhileCharging = silenceWhileCharging
+                    settingsManager.shakeToSnooze = shakeToSnooze
                     
                     onBack()
                 }, modifier = Modifier.weight(1f)) {

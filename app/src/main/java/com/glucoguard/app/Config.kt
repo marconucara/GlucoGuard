@@ -12,4 +12,5 @@ object Config {
     const val DEFAULT_DND_HIGH = 250
     const val DEFAULT_NO_DATA_THRESHOLD_MIN = 10
     const val DEFAULT_SILENCE_ALARMS_WHILE_CHARGING = true
+    const val DEFAULT_SHAKE_TO_SNOOZE = true
 }
