@@ -67,6 +67,11 @@ class SettingsManager(context: Context) {
         get() = prefs.getBoolean("silence_alarms_while_charging", Config.DEFAULT_SILENCE_ALARMS_WHILE_CHARGING)
         set(value) = prefs.edit().putBoolean("silence_alarms_while_charging", value).apply()
 
+    // Shaking the wrist snoozes a vibrating alarm; never active in DND
+    var shakeToSnooze: Boolean
+        get() = prefs.getBoolean("shake_to_snooze", Config.DEFAULT_SHAKE_TO_SNOOZE)
+        set(value) = prefs.edit().putBoolean("shake_to_snooze", value).apply()
+
     var noDataSnoozeUntil: Long
         get() = prefs.getLong("no_data_snooze_until", 0L)
         set(value) = prefs.edit().putLong("no_data_snooze_until", value).apply()
