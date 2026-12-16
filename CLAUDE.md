@@ -20,6 +20,7 @@ The app dynamically adjusts polling frequency to save battery while maintaining 
 - **Ongoing Activity**: Displays live glucose (e.g., "140↗") in the watch launcher/recents.
 - **Alarm Flow**: Out-of-range detected → `VibrationHelper` starts → `MainActivity` (on resume) or `AlarmActivity` (via FullScreenIntent) handles the UI.
 - **Silence While Charging** (setting, on by default): on a charger, glucose and no-data alarms are skipped and any active alarm is cleared (`ChargingHelper`). Unplugging triggers an immediate poll so alarms resume at once. The settings test alarm always vibrates.
+- **Shake to Snooze** (setting, on by default, never in DND): while an alarm vibrates, `VibrationHelper` runs `ShakeDetector` (3 peaks ≥ 2.5g within 1.5s) and holds a partial WakeLock so the accelerometer keeps reporting with the screen off. A shake sends the same `ACTION_SNOOZE` broadcast as the alarm screen, with the last-used snooze length. Tuned on 2026-12-09: a real shake peaked at 3.2–4.7g.
 
 ## Key Constraints (Samsung Wear OS 4+)
 - **Battery Dialogs**: Standard `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` is often blocked/flickers. We bypass this by using `AlarmManager` + `SCHEDULE_EXACT_ALARM`.

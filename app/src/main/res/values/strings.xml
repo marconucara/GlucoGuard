@@ -43,6 +43,7 @@
     <string name="settings_high">High</string>
     <string name="settings_no_data_threshold">No Data Alarm (min)</string>
     <string name="settings_silence_while_charging">Silence alarms while charging</string>
+    <string name="settings_shake_to_snooze">Shake to snooze (off in DND)</string>
     <string name="main_alarms_paused_charging">Alarms paused: charging</string>
 
     <!-- Disclaimer -->
