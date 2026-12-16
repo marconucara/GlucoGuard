@@ -1,7 +1,9 @@
 package com.glucoguard.app.alarm
 
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
@@ -17,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.Text
@@ -41,7 +44,14 @@ class AlarmActivity : ComponentActivity() {
         val isLow = intent.getBooleanExtra(EXTRA_IS_LOW, true)
         val minutesSinceLastPoll = intent.getIntExtra(EXTRA_MINUTES_SINCE_POLL, 0)
         
-        val initialSnoozeMinutes = loadSnoozeMinutes()
+        val initialSnoozeMinutes = snoozeMinutes(this)
+
+        // A shake snooze happens outside this screen: close it too
+        ContextCompat.registerReceiver(
+            this, snoozeReceiver,
+            IntentFilter(GlucoseMonitorService.ACTION_SNOOZE),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
 
         setContent {
             GlucoGuardTheme {
@@ -60,6 +70,7 @@ class AlarmActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        unregisterReceiver(snoozeReceiver)
         VibrationHelper.stop(applicationContext)
     }
 
@@ -96,10 +107,10 @@ class AlarmActivity : ComponentActivity() {
         finish()
     }
 
-    private fun loadSnoozeMinutes(): Int {
-        val default = (Config.SNOOZE_DURATION_MS / 60_000L).toInt()
-        return getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getInt(KEY_SNOOZE_MINUTES, default)
+    private val snoozeReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (!isFinishing) finish()
+        }
     }
 
     private fun saveSnoozeMinutes(minutes: Int) {
@@ -119,6 +130,13 @@ class AlarmActivity : ComponentActivity() {
         const val EXTRA_GLUCOSE_VALUE = "glucose_value"
         const val EXTRA_IS_LOW = "is_low"
         const val EXTRA_MINUTES_SINCE_POLL = "minutes_since_poll"
+
+        /** The snooze length last chosen on the alarm screen (default 30 min), also used by shake-to-snooze. */
+        fun snoozeMinutes(context: Context): Int {
+            val default = (Config.SNOOZE_DURATION_MS / 60_000L).toInt()
+            return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .getInt(KEY_SNOOZE_MINUTES, default)
+        }
     }
 }
 
