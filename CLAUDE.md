@@ -23,6 +23,11 @@ The app dynamically adjusts polling frequency to save battery while maintaining 
 - **Silence While Charging** (setting, on by default): on a charger, glucose and no-data alarms are skipped and any active alarm is cleared (`ChargingHelper`). Unplugging triggers an immediate poll so alarms resume at once. The settings test alarm always vibrates.
 - **Shake to Snooze** (setting, on by default, never in DND): while an alarm vibrates, `VibrationHelper` runs `ShakeDetector` (3 peaks ≥ 2.5g within 1.5s) and holds a partial WakeLock so the accelerometer keeps reporting with the screen off. A shake sends the same `ACTION_SNOOZE` broadcast as the alarm screen, with the last-used snooze length. Tuned on 2026-12-09: a real shake peaked at 3.2–4.7g.
 
+### 4. Remote Logging (Sentry)
+- **Project**: `evolve-productive/glucoguard` on sentry.io. The DSN is read at build time from `SENTRY_DSN` or `~/.config/glucoguard/sentry_dsn`, never committed; without it Sentry stays off.
+- **Logging**: use `AppLog` (not `android.util.Log`): it writes to logcat and sends the line to Sentry as a log and a breadcrumb. `AppLog.report` also opens an issue.
+- **Health data**: pass `health = true` for messages with glucose values or thresholds. `HealthDataPolicy` sends them in clear only for the owner's LibreLinkUp account (matched by email SHA-256, never the email itself, since the repo is public); for anyone else digits are redacted. No screenshots or view hierarchy.
+
 ## Key Constraints (Samsung Wear OS 4+)
 - **Battery Dialogs**: Standard `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` is often blocked/flickers. We bypass this by using `AlarmManager` + `SCHEDULE_EXACT_ALARM`.
 - **DND**: App respects system Do Not Disturb by switching to a "DND Profile" with stricter thresholds (Config.kt).

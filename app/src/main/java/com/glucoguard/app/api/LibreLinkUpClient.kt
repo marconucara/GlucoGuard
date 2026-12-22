@@ -1,7 +1,7 @@
 package com.glucoguard.app.api
 
 import android.content.Context
-import android.util.Log
+import com.glucoguard.app.util.AppLog
 import com.glucoguard.app.Config
 import com.glucoguard.app.R
 import com.google.gson.Gson
@@ -32,7 +32,7 @@ object LibreLinkUpClient {
     private var cachedPatientId: String? = null
 
     fun invalidateCache() {
-        Log.i(TAG, "Cache invalidated")
+        AppLog.i(TAG, "Cache invalidated")
         cachedToken = null
         cachedAccountIdHash = null
         cachedPatientId = null
@@ -46,7 +46,7 @@ object LibreLinkUpClient {
                 try {
                     return fetchWithCredentials(cachedToken!!, cachedAccountIdHash!!, cachedPatientId!!)
                 } catch (e: Exception) {
-                    Log.w(TAG, "Cached fetch failed, refreshing session: ${e.message}")
+                    AppLog.w(TAG, "Cached fetch failed, refreshing session: ${e.message}")
                     invalidateCache()
                 }
             }
@@ -67,7 +67,7 @@ object LibreLinkUpClient {
     }
 
     private fun login(email: String, password: String): Pair<String, String> {
-        Log.i(TAG, "Performing login...")
+        AppLog.i(TAG, "Performing login...")
         val loginBody = """{"email":"$email","password":"$password"}"""
             .toRequestBody(json)
         val loginRequest = Request.Builder()
@@ -83,18 +83,18 @@ object LibreLinkUpClient {
         }
 
         val bodyString = response.body?.string() ?: error("Empty login response")
-        Log.d(TAG, "Login response received (length: ${bodyString.length})")
+        AppLog.d(TAG, "Login response received (length: ${bodyString.length})")
         
         val loginData = gson.fromJson(bodyString, LoginResponse::class.java)
 
         // A pending step (new terms, privacy notice, ...) returns a token but no user id
         loginData?.data?.step?.let { step ->
-            Log.w(TAG, "Login requires action in LibreLinkUp app: ${step.type}")
+            AppLog.w(TAG, "Login requires action in LibreLinkUp app: ${step.type}")
             throw LoginActionRequiredException(step.type)
         }
 
         if (loginData?.data?.authTicket?.token == null) {
-            Log.e(TAG, "Login successful but token missing (response length: ${bodyString.length})")
+            AppLog.e(TAG, "Login successful but token missing (response length: ${bodyString.length})")
             error("Missing auth token in response")
         }
 
@@ -106,7 +106,7 @@ object LibreLinkUpClient {
     }
 
     private fun fetchPatientId(token: String, accountIdHash: String): String {
-        Log.i(TAG, "Fetching patientId...")
+        AppLog.i(TAG, "Fetching patientId...")
         val request = Request.Builder()
             .url("${Config.BASE_URL}/llu/connections")
             .get()
