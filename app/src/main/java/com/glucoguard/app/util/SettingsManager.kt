@@ -60,6 +60,7 @@ class SettingsManager(context: Context) {
 
     var noDataThresholdMin: Int
         get() = prefs.getInt("no_data_threshold", Config.DEFAULT_NO_DATA_THRESHOLD_MIN)
+            .coerceAtLeast(Config.MIN_NO_DATA_THRESHOLD_MIN)
         set(value) = prefs.edit().putInt("no_data_threshold", value).apply()
 
     // Off the wrist on a charger, a vibrating watch only rattles on the table

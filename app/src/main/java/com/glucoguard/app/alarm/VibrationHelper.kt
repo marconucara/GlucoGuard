@@ -32,7 +32,9 @@ object VibrationHelper {
     private var shakeDetector: ShakeDetector? = null
     private var wakeLock: PowerManager.WakeLock? = null
 
-    fun start(context: Context) {
+    /** [reason] is logged so any alarm vibration can be traced to what started it. */
+    fun start(context: Context, reason: String) {
+        Log.w(TAG, "Alarm vibration START: $reason")
         val app = context.applicationContext
         vibrator(app).vibrate(
             VibrationEffect.createWaveform(ALARM_PATTERN, REPEAT_FROM)
@@ -40,7 +42,8 @@ object VibrationHelper {
         startShakeDetection(app)
     }
 
-    fun stop(context: Context) {
+    fun stop(context: Context, reason: String) {
+        Log.w(TAG, "Alarm vibration STOP: $reason")
         vibrator(context.applicationContext).cancel()
         stopShakeDetection()
     }
@@ -85,7 +88,7 @@ object VibrationHelper {
         if (GlucoseMonitorService.alarmActive.get()) sendSnooze(app, durationMs, isNoData = false)
         if (GlucoseMonitorService.noDataAlarmActive.get()) sendSnooze(app, durationMs, isNoData = true)
 
-        stop(app)
+        stop(app, "shake snooze")
         handler.postDelayed({
             vibrator(app).vibrate(VibrationEffect.createWaveform(CONFIRM_PATTERN, -1))
         }, CONFIRM_DELAY_MS)
