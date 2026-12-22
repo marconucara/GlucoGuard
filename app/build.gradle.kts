@@ -46,6 +46,9 @@ android {
         compose = true
         buildConfig = true
     }
+    // scripts/build-release.sh writes sentry-debug-meta.properties here: the ProGuard mapping
+    // UUID that lets Sentry deobfuscate stack traces of that build
+    sourceSets.getByName("main").assets.srcDir("build/generated/sentry/assets")
 }
 
 dependencies {

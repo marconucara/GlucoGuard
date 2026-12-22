@@ -26,6 +26,7 @@ The app dynamically adjusts polling frequency to save battery while maintaining 
 ### 4. Remote Logging (Sentry)
 - **Project**: `evolve-productive/glucoguard` on sentry.io. The DSN is read at build time from `SENTRY_DSN` or `~/.config/glucoguard/sentry_dsn`, never committed; without it Sentry stays off.
 - **Logging**: use `AppLog` (not `android.util.Log`): it writes to logcat and sends the line to Sentry as a log and a breadcrumb. `AppLog.report` also opens an issue.
+- **Release builds**: `scripts/build-release.sh` builds, signs (keystore in `~/keys`, password in the macOS Keychain) and uploads the ProGuard mapping to Sentry with the logged-in Sentry CLI, so crash stack traces are readable.
 - **Health data**: pass `health = true` for messages with glucose values or thresholds. `HealthDataPolicy` sends them in clear only for the owner's LibreLinkUp account (matched by email SHA-256, never the email itself, since the repo is public); for anyone else digits are redacted. No screenshots or view hierarchy.
 
 ## Key Constraints (Samsung Wear OS 4+)
