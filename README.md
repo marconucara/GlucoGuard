@@ -45,6 +45,7 @@ The polling frequency is dynamic based on:
 - **UI**: Jetpack Compose for Wear OS (Material 3).
 - **Storage**: `EncryptedSharedPreferences` for secure credential storage.
 - **API**: Direct integration with LibreLinkUp (Abbott) cloud.
+- **Diagnostics**: Release APKs published by the maintainer send crash reports and app logs to the maintainer's Sentry project to debug alarm issues. Glucose values and thresholds in those logs are redacted, and no screenshots, email or credentials are sent. Builds from source have no Sentry DSN and send nothing.
 
 ---
 

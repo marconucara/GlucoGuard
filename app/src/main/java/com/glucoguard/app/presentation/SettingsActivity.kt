@@ -1,10 +1,10 @@
 package com.glucoguard.app.presentation
 
 import android.content.Intent
+import com.glucoguard.app.util.AppLog
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -217,10 +217,10 @@ fun AccountSettingsScreen(settingsManager: com.glucoguard.app.util.SettingsManag
                         testResult = withContext(Dispatchers.IO) {
                             try {
                                 val reading = LibreLinkUpClient.fetchGlucose(email.trim(), password.trim())
-                                Log.i("SettingsActivity", "Test connection success: ${reading.value} mg/dL")
+                                AppLog.i("SettingsActivity", "Test connection success: ${reading.value} mg/dL", health = true)
                                 true
                             } catch (e: Exception) {
-                                Log.e("SettingsActivity", "Test connection failed: ${e.message}")
+                                AppLog.e("SettingsActivity", "Test connection failed: ${e.message}")
                                 testError = LibreLinkUpClient.actionRequiredMessage(context, e)
                                 false
                             }
@@ -274,7 +274,7 @@ fun AccountSettingsScreen(settingsManager: com.glucoguard.app.util.SettingsManag
                     val newEmail = email.trim()
                     val newPassword = password.trim()
                     
-                    Log.i("SettingsActivity", "Saving account settings")
+                    AppLog.i("SettingsActivity", "Saving account settings")
                     settingsManager.email = newEmail
                     settingsManager.password = newPassword
                     
@@ -351,7 +351,7 @@ fun ThresholdSettingsScreen(settingsManager: com.glucoguard.app.util.SettingsMan
                     val ndt = (noDataThreshold.toIntOrNull() ?: settingsManager.noDataThresholdMin)
                         .coerceAtLeast(Config.MIN_NO_DATA_THRESHOLD_MIN)
                     
-                    Log.i("SettingsActivity", "Saving thresholds: N[$nl-$nh], DND[$dl-$dh], NoData: $ndt, SilenceWhileCharging: $silenceWhileCharging, ShakeToSnooze: $shakeToSnooze")
+                    AppLog.i("SettingsActivity", "Saving thresholds: N[$nl-$nh], DND[$dl-$dh], NoData: $ndt, SilenceWhileCharging: $silenceWhileCharging, ShakeToSnooze: $shakeToSnooze", health = true)
                     settingsManager.normalLow = nl
                     settingsManager.normalHigh = nh
                     settingsManager.dndLow = dl

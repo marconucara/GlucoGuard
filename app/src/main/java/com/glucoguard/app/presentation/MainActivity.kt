@@ -1,6 +1,7 @@
 package com.glucoguard.app.presentation
 
 import android.Manifest
+import com.glucoguard.app.util.AppLog
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -10,7 +11,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -78,7 +78,7 @@ class MainActivity : ComponentActivity() {
                             try {
                                 ContextCompat.startForegroundService(this@MainActivity, Intent(this@MainActivity, GlucoseMonitorService::class.java))
                             } catch (e: Exception) {
-                                Log.e("MainActivity", "Failed to start service: ${e.message}")
+                                AppLog.e("MainActivity", "Failed to start service: ${e.message}")
                             }
                         }
 
@@ -263,7 +263,7 @@ fun MainGlucoseScreen(onSettingsClick: () -> Unit) {
                     glucoseValue = currentReading.value
                     errorMsg = null
                 } catch (e: Exception) {
-                    Log.e("MainActivity", "Fetch error: ${e.message}")
+                    AppLog.e("MainActivity", "Fetch error: ${e.message}")
                     // Se avevamo già un valore, non mostrare l'errore distruttivo ma solo i dati "stale"
                     if (glucoseValue == null) {
                         errorMsg = LibreLinkUpClient.actionRequiredMessage(context, e) ?: e.message

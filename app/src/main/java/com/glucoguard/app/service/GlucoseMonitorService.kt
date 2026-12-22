@@ -1,6 +1,7 @@
 package com.glucoguard.app.service
 
 import android.app.AlarmManager
+import com.glucoguard.app.util.AppLog
 import android.app.Notification
 import android.app.PendingIntent
 import android.app.Service
@@ -14,7 +15,6 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
-import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.wear.ongoing.OngoingActivity
@@ -54,7 +54,7 @@ class GlucoseMonitorService : Service() {
             }
             
             VibrationHelper.stop(applicationContext, "snoozed (${if (isNoData) "no data" else "glucose"})")
-            Log.d(TAG, "Snoozed (${if(isNoData) "NoData" else "Glucose"}) for ${durationMs / 60_000}m. Optimization: pausing polling until snooze ends.")
+            AppLog.d(TAG, "Snoozed (${if(isNoData) "NoData" else "Glucose"}) for ${durationMs / 60_000}m. Optimization: pausing polling until snooze ends.")
             
             // Optimization: stop current polling and schedule next poll right after snooze expires
             handler.removeCallbacks(pollRunnable)
@@ -67,14 +67,14 @@ class GlucoseMonitorService : Service() {
             if (!settingsManager.silenceAlarmsWhileCharging) return
             when (intent.action) {
                 Intent.ACTION_POWER_CONNECTED -> {
-                    Log.d(TAG, "On charger — silencing active alarms")
+                    AppLog.d(TAG, "On charger — silencing active alarms")
                     clearActiveAlarms()
                 }
                 Intent.ACTION_POWER_DISCONNECTED -> {
                     // Polling is paused during a glucose snooze; the poll at snooze end takes over
                     if (System.currentTimeMillis() < settingsManager.glucoseSnoozeUntil) return
                     // Poll right away so an out-of-range alarm resumes as soon as the watch is back on the wrist
-                    Log.d(TAG, "Off charger — polling now")
+                    AppLog.d(TAG, "Off charger — polling now")
                     handler.removeCallbacks(pollRunnable)
                     handler.post(pollRunnable)
                 }
@@ -90,13 +90,13 @@ class GlucoseMonitorService : Service() {
             val password = settingsManager.password
 
             if (email.isBlank() || password.isBlank()) {
-                Log.w(TAG, "Polling skipped: Credentials not set")
+                AppLog.w(TAG, "Polling skipped: Credentials not set")
             } else {
                 Thread {
                     try {
                         val reading = LibreLinkUpClient.fetchGlucose(email, password)
                         settingsManager.lastSuccessfulPollTimestamp = System.currentTimeMillis()
-                        Log.d(TAG, "Glucose: ${reading.value} mg/dL, trend: ${reading.trendToArrow()}")
+                        AppLog.d(TAG, "Glucose: ${reading.value} mg/dL, trend: ${reading.trendToArrow()}", health = true)
                         handleReading(reading)
                         updateOngoingActivity(reading)
                         
@@ -104,7 +104,7 @@ class GlucoseMonitorService : Service() {
                         val nextIntervalMs = calculateAdaptiveInterval(reading)
                         scheduleNextPoll(nextIntervalMs)
                     } catch (e: Exception) {
-                        Log.e(TAG, "Poll failed: ${e.javaClass.simpleName}: ${e.message}")
+                        AppLog.e(TAG, "Poll failed: ${e.javaClass.simpleName}: ${e.message}")
                         checkNoDataAlarm()
                         scheduleNextPoll(Config.POLL_INTERVAL_MS) // Default 1 min on error
                     }
@@ -167,7 +167,7 @@ class GlucoseMonitorService : Service() {
         )
 
         val triggerTime = System.currentTimeMillis() + intervalMs
-        Log.d(TAG, "Scheduling next poll in ${intervalMs / 60_000}m ${ (intervalMs % 60_000) / 1000}s")
+        AppLog.d(TAG, "Scheduling next poll in ${intervalMs / 60_000}m ${ (intervalMs % 60_000) / 1000}s")
         
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -180,7 +180,7 @@ class GlucoseMonitorService : Service() {
                 alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent)
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to schedule exact alarm", e)
+            AppLog.report(TAG, "Failed to schedule exact alarm", e)
             handler.postDelayed(pollRunnable, Config.POLL_INTERVAL_MS)
         }
     }
@@ -193,7 +193,7 @@ class GlucoseMonitorService : Service() {
         try {
             wakeLock.acquire(10 * 60 * 1000L)
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to acquire wakelock in onCreate: ${e.message}")
+            AppLog.e(TAG, "Failed to acquire wakelock in onCreate: ${e.message}")
         }
         ContextCompat.registerReceiver(
             this, snoozeReceiver,
@@ -227,7 +227,7 @@ class GlucoseMonitorService : Service() {
                 triggerAlarm(GlucoseReading(55, 1), true) // Test alarm: Low glucose
             }
             ACTION_REFRESH_POLLING -> {
-                Log.d(TAG, "Refresh polling requested via AlarmManager")
+                AppLog.d(TAG, "Refresh polling requested via AlarmManager")
                 handler.removeCallbacks(pollRunnable)
                 handler.post(pollRunnable)
             }
@@ -235,7 +235,7 @@ class GlucoseMonitorService : Service() {
                 try {
                     startForeground(NOTIFICATION_ID, buildNotification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
                 } catch (e: Exception) {
-                    Log.e(TAG, "Failed to startForeground: ${e.message}")
+                    AppLog.report(TAG, "Failed to startForeground", e)
                 }
                 handler.removeCallbacks(pollRunnable)
                 handler.post(pollRunnable)
@@ -263,7 +263,7 @@ class GlucoseMonitorService : Service() {
         if (inRange) {
             if (alarmActive.getAndSet(false)) {
                 settingsManager.alarmActive = false
-                Log.d(TAG, "Glucose back in range — alarm cleared")
+                AppLog.d(TAG, "Glucose back in range — alarm cleared")
                 VibrationHelper.stop(applicationContext, "glucose back in range (${reading.value})")
             }
             // Clear no-data alarm if we got a successful reading
@@ -277,18 +277,18 @@ class GlucoseMonitorService : Service() {
         // Out of range: check snooze
         val now = System.currentTimeMillis()
         if (now < settingsManager.glucoseSnoozeUntil) {
-            Log.d(TAG, "Out of range (${reading.value}) but snoozed — skipping alarm")
+            AppLog.d(TAG, "Out of range (${reading.value}) but snoozed — skipping alarm", health = true)
             return
         }
 
         if (ChargingHelper.alarmsSilenced(this, settingsManager)) {
-            Log.d(TAG, "Out of range (${reading.value}) but on charger — skipping alarm")
+            AppLog.d(TAG, "Out of range (${reading.value}) but on charger — skipping alarm", health = true)
             clearActiveAlarms()
             return
         }
 
         val isLow = reading.value < low
-        Log.w(TAG, "ALARM: glucose ${reading.value} mg/dL out of range [$low-$high], DND=$dnd, isLow=$isLow")
+        AppLog.w(TAG, "ALARM: glucose ${reading.value} mg/dL out of range [$low-$high], DND=$dnd, isLow=$isLow", health = true)
         triggerAlarm(reading, isLow)
     }
 
@@ -302,17 +302,17 @@ class GlucoseMonitorService : Service() {
         if (minutesSinceLastPoll >= threshold) {
             val now = System.currentTimeMillis()
             if (now < settingsManager.noDataSnoozeUntil) {
-                Log.d(TAG, "No data ($minutesSinceLastPoll min) but snoozed — skipping alarm")
+                AppLog.d(TAG, "No data ($minutesSinceLastPoll min) but snoozed — skipping alarm")
                 return
             }
 
             if (ChargingHelper.alarmsSilenced(this, settingsManager)) {
-                Log.d(TAG, "No data ($minutesSinceLastPoll min) but on charger — skipping alarm")
+                AppLog.d(TAG, "No data ($minutesSinceLastPoll min) but on charger — skipping alarm")
                 clearActiveAlarms()
                 return
             }
             
-            Log.w(TAG, "ALARM: No data for $minutesSinceLastPoll minutes (threshold: $threshold)")
+            AppLog.w(TAG, "ALARM: No data for $minutesSinceLastPoll minutes (threshold: $threshold)")
             triggerNoDataAlarm()
         }
     }
@@ -340,7 +340,7 @@ class GlucoseMonitorService : Service() {
         settingsManager.lastAlarmValue = reading.value
         settingsManager.lastAlarmIsLow = isLow
         
-        Log.w(TAG, "triggerAlarm() — vibrating")
+        AppLog.w(TAG, "triggerAlarm() — vibrating")
         VibrationHelper.start(applicationContext, "glucose ${reading.value} out of range")
     }
 
@@ -358,7 +358,7 @@ class GlucoseMonitorService : Service() {
         noDataAlarmActive.set(true)
         settingsManager.noDataAlarmActive = true
         
-        Log.w(TAG, "triggerNoDataAlarm() — vibrating")
+        AppLog.w(TAG, "triggerNoDataAlarm() — vibrating")
         VibrationHelper.start(applicationContext, "no data")
     }
 
