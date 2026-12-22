@@ -53,7 +53,7 @@ class GlucoseMonitorService : Service() {
                 alarmActive.set(false)
             }
             
-            VibrationHelper.stop(applicationContext)
+            VibrationHelper.stop(applicationContext, "snoozed (${if (isNoData) "no data" else "glucose"})")
             Log.d(TAG, "Snoozed (${if(isNoData) "NoData" else "Glucose"}) for ${durationMs / 60_000}m. Optimization: pausing polling until snooze ends.")
             
             // Optimization: stop current polling and schedule next poll right after snooze expires
@@ -113,7 +113,14 @@ class GlucoseMonitorService : Service() {
         }
     }
 
+    // Always poll more often than the no-data alarm threshold: with equal values, a single
+    // failed poll at the longest interval would already count as "no data" and fire the alarm.
     private fun calculateAdaptiveInterval(reading: GlucoseReading): Long {
+        val maxIntervalMs = (settingsManager.noDataThresholdMin - 1).coerceAtLeast(1) * 60_000L
+        return baseAdaptiveInterval(reading).coerceAtMost(maxIntervalMs)
+    }
+
+    private fun baseAdaptiveInterval(reading: GlucoseReading): Long {
         val dnd = DndHelper.isDndActive(this)
         val low = if (dnd) settingsManager.dndLow else settingsManager.normalLow
         val high = if (dnd) settingsManager.dndHigh else settingsManager.normalHigh
@@ -209,7 +216,7 @@ class GlucoseMonitorService : Service() {
             if (ChargingHelper.alarmsSilenced(this, settingsManager)) {
                 clearActiveAlarms()
             } else {
-                VibrationHelper.start(applicationContext)
+                VibrationHelper.start(applicationContext, "alarm state restored on service start")
             }
         }
     }
@@ -257,12 +264,12 @@ class GlucoseMonitorService : Service() {
             if (alarmActive.getAndSet(false)) {
                 settingsManager.alarmActive = false
                 Log.d(TAG, "Glucose back in range — alarm cleared")
-                VibrationHelper.stop(applicationContext)
+                VibrationHelper.stop(applicationContext, "glucose back in range (${reading.value})")
             }
             // Clear no-data alarm if we got a successful reading
             if (noDataAlarmActive.getAndSet(false)) {
                 settingsManager.noDataAlarmActive = false
-                VibrationHelper.stop(applicationContext)
+                VibrationHelper.stop(applicationContext, "data received, no-data alarm cleared")
             }
             return
         }
@@ -334,7 +341,7 @@ class GlucoseMonitorService : Service() {
         settingsManager.lastAlarmIsLow = isLow
         
         Log.w(TAG, "triggerAlarm() — vibrating")
-        VibrationHelper.start(applicationContext)
+        VibrationHelper.start(applicationContext, "glucose ${reading.value} out of range")
     }
 
     // Used when the watch goes on the charger: stop vibrating and forget the alarm,
@@ -344,7 +351,7 @@ class GlucoseMonitorService : Service() {
         noDataAlarmActive.set(false)
         settingsManager.alarmActive = false
         settingsManager.noDataAlarmActive = false
-        VibrationHelper.stop(applicationContext)
+        VibrationHelper.stop(applicationContext, "watch on charger")
     }
 
     private fun triggerNoDataAlarm() {
@@ -352,7 +359,7 @@ class GlucoseMonitorService : Service() {
         settingsManager.noDataAlarmActive = true
         
         Log.w(TAG, "triggerNoDataAlarm() — vibrating")
-        VibrationHelper.start(applicationContext)
+        VibrationHelper.start(applicationContext, "no data")
     }
 
     private fun buildNotification(): Notification {

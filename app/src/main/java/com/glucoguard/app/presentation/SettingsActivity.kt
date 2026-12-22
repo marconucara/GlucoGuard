@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material3.*
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
+import com.glucoguard.app.Config
 import com.glucoguard.app.GlucoGuardApp
 import com.glucoguard.app.R
 import com.glucoguard.app.api.LibreLinkUpClient
@@ -347,7 +348,8 @@ fun ThresholdSettingsScreen(settingsManager: com.glucoguard.app.util.SettingsMan
                     val nh = nHigh.toIntOrNull() ?: settingsManager.normalHigh
                     val dl = dLow.toIntOrNull() ?: settingsManager.dndLow
                     val dh = dHigh.toIntOrNull() ?: settingsManager.dndHigh
-                    val ndt = noDataThreshold.toIntOrNull() ?: settingsManager.noDataThresholdMin
+                    val ndt = (noDataThreshold.toIntOrNull() ?: settingsManager.noDataThresholdMin)
+                        .coerceAtLeast(Config.MIN_NO_DATA_THRESHOLD_MIN)
                     
                     Log.i("SettingsActivity", "Saving thresholds: N[$nl-$nh], DND[$dl-$dh], NoData: $ndt, SilenceWhileCharging: $silenceWhileCharging, ShakeToSnooze: $shakeToSnooze")
                     settingsManager.normalLow = nl

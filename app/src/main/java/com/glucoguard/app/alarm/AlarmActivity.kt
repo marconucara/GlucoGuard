@@ -71,7 +71,7 @@ class AlarmActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         unregisterReceiver(snoozeReceiver)
-        VibrationHelper.stop(applicationContext)
+        VibrationHelper.stop(applicationContext, "alarm screen closed")
     }
 
     private fun dismiss(isNoData: Boolean) {
@@ -83,7 +83,7 @@ class AlarmActivity : ComponentActivity() {
             settingsManager.alarmActive = false
             GlucoseMonitorService.alarmActive.set(false)
         }
-        VibrationHelper.stop(applicationContext)
+        VibrationHelper.stop(applicationContext, "dismissed on alarm screen")
         finish()
     }
 
@@ -103,7 +103,7 @@ class AlarmActivity : ComponentActivity() {
             settingsManager.alarmActive = false
             GlucoseMonitorService.alarmActive.set(false)
         }
-        VibrationHelper.stop(applicationContext)
+        VibrationHelper.stop(applicationContext, "snoozed on alarm screen")
         finish()
     }
 
