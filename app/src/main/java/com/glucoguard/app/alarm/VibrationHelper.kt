@@ -1,13 +1,13 @@
 package com.glucoguard.app.alarm
 
 import android.content.Context
+import com.glucoguard.app.util.AppLog
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.os.VibrationEffect
 import android.os.Vibrator
-import android.util.Log
 import com.glucoguard.app.GlucoGuardApp
 import com.glucoguard.app.service.GlucoseMonitorService
 import com.glucoguard.app.util.DndHelper
@@ -34,7 +34,7 @@ object VibrationHelper {
 
     /** [reason] is logged so any alarm vibration can be traced to what started it. */
     fun start(context: Context, reason: String) {
-        Log.w(TAG, "Alarm vibration START: $reason")
+        AppLog.w(TAG, "Alarm vibration START: $reason", health = true)
         val app = context.applicationContext
         vibrator(app).vibrate(
             VibrationEffect.createWaveform(ALARM_PATTERN, REPEAT_FROM)
@@ -43,7 +43,7 @@ object VibrationHelper {
     }
 
     fun stop(context: Context, reason: String) {
-        Log.w(TAG, "Alarm vibration STOP: $reason")
+        AppLog.w(TAG, "Alarm vibration STOP: $reason", health = true)
         vibrator(context.applicationContext).cancel()
         stopShakeDetection()
     }
@@ -57,11 +57,11 @@ object VibrationHelper {
         if (shakeDetector == null) {
             val detector = ShakeDetector(app) { onShake(app) }
             if (!detector.start()) {
-                Log.w(TAG, "No accelerometer: shake-to-snooze unavailable")
+                AppLog.w(TAG, "No accelerometer: shake-to-snooze unavailable")
                 return
             }
             shakeDetector = detector
-            Log.d(TAG, "Shake-to-snooze listening")
+            AppLog.d(TAG, "Shake-to-snooze listening")
         }
 
         // Keep the CPU awake so the accelerometer keeps reporting while the screen is off
@@ -84,7 +84,7 @@ object VibrationHelper {
         if (DndHelper.isDndActive(app)) return
 
         val durationMs = AlarmActivity.snoozeMinutes(app) * 60_000L
-        Log.w(TAG, "Shake detected — snoozing for ${durationMs / 60_000}m")
+        AppLog.w(TAG, "Shake detected — snoozing for ${durationMs / 60_000}m")
         if (GlucoseMonitorService.alarmActive.get()) sendSnooze(app, durationMs, isNoData = false)
         if (GlucoseMonitorService.noDataAlarmActive.get()) sendSnooze(app, durationMs, isNoData = true)
 

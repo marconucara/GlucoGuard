@@ -1,11 +1,11 @@
 package com.glucoguard.app.alarm
 
 import android.content.Context
+import com.glucoguard.app.util.AppLog
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
-import android.util.Log
 import kotlin.math.sqrt
 
 /**
@@ -41,7 +41,7 @@ class ShakeDetector(context: Context, private val onShake: () -> Unit) : SensorE
         // Logged to tune THRESHOLD_G on the real device, including movements below it
         if (gForce >= LOG_G && nowMs - lastLogMs >= MIN_GAP_MS) {
             lastLogMs = nowMs
-            Log.d(TAG, "Movement %.2fg".format(gForce))
+            AppLog.d(TAG, "Movement %.2fg".format(gForce))
         }
         if (gForce < THRESHOLD_G) return
 
@@ -53,7 +53,7 @@ class ShakeDetector(context: Context, private val onShake: () -> Unit) : SensorE
         }
         lastPeakMs = nowMs
         peakCount++
-        Log.d(TAG, "Shake peak %.2fg (%d/%d)".format(gForce, peakCount, PEAKS_NEEDED))
+        AppLog.d(TAG, "Shake peak %.2fg (%d/%d)".format(gForce, peakCount, PEAKS_NEEDED))
 
         if (peakCount >= PEAKS_NEEDED) {
             reset()

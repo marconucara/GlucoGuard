@@ -15,9 +15,16 @@ android {
         applicationId = "com.glucoguard.app"
         minSdk = 30
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.0.3"
+        versionCode = 5
+        versionName = "1.0.4"
 
+        // Sentry DSN, never in git: the SENTRY_DSN env var or ~/.config/glucoguard/sentry_dsn.
+        // Empty (e.g. a build from the public repo) means Sentry stays off.
+        val sentryDsn = System.getenv("SENTRY_DSN")
+            ?: File(System.getProperty("user.home"), ".config/glucoguard/sentry_dsn")
+                .takeIf { it.isFile }?.readText()?.trim()
+            ?: ""
+        buildConfigField("String", "SENTRY_DSN", "\"$sentryDsn\"")
     }
 
     buildTypes {
@@ -37,7 +44,11 @@ android {
     useLibrary("wear-sdk")
     buildFeatures {
         compose = true
+        buildConfig = true
     }
+    // scripts/build-release.sh writes sentry-debug-meta.properties here: the ProGuard mapping
+    // UUID that lets Sentry deobfuscate stack traces of that build
+    sourceSets.getByName("main").assets.srcDir("build/generated/sentry/assets")
 }
 
 dependencies {
@@ -57,6 +68,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.security.crypto)
     implementation(libs.wear.ongoing)
+    implementation(libs.sentry.android)
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.ui.test.junit4)
     debugImplementation(libs.ui.tooling)

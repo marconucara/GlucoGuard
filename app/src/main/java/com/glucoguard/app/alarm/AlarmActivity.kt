@@ -1,11 +1,11 @@
 package com.glucoguard.app.alarm
 
 import android.content.BroadcastReceiver
+import com.glucoguard.app.util.AppLog
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -33,7 +33,7 @@ class AlarmActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Log.w(TAG, "AlarmActivity.onCreate() — activity IS being created")
+        AppLog.w(TAG, "AlarmActivity.onCreate() — activity IS being created")
 
         setShowWhenLocked(true)
         setTurnScreenOn(true)

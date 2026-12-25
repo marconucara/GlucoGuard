@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Lets Sentry record when the network drops, to explain failed polls -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
@@ -29,6 +31,11 @@
         <uses-library
             android:name="wear-sdk"
             android:required="false" />
+
+        <!-- Sentry is initialized in GlucoGuardApp, only when the build has a DSN -->
+        <meta-data
+            android:name="io.sentry.auto-init"
+            android:value="false" />
 
         <meta-data
             android:name="com.google.android.wearable.standalone"
