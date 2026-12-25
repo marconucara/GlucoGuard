@@ -10,6 +10,8 @@ Evidence comes from the watch's vibration history (`adb shell dumpsys vibrator_m
 - On the night of 2026-12-20/21, 13 GlucoGuard vibrations were logged as `ignored_for_settings`. All of them fell inside the scheduled Do Not Disturb window. The first one after DND ended (09:43) did vibrate. They were most likely the false "no data" alarms fixed in 1.0.3.
 - Some daytime alarms were logged as `cancelled_by_screen_off`, for example 2026-12-22 at 09:56 and 13:37. With a generic vibration, the alarm stops when the screen turns off and starts again only at the next poll, which feels like about one burst per minute.
 
+- On 2026-12-24 between 14:42 and 15:08 DND was on during the afternoon and glucose was 251–258 (above the DND high threshold). Sentry shows the alarm restarted at every poll, about once a minute, until glucose dropped back to 250. The owner remembers short vibrations, not a continuous one, and did not press any button. So this daytime DND did not block the vibration, unlike the scheduled night DND; the vibration was still cut at each screen-off.
+
 ## What we don't know
 
 - Which setting dropped the night vibrations. It could be DND itself, or a sleep/bedtime mode turned on together with it. This was inferred from the timing, not tested.
