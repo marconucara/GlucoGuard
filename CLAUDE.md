@@ -14,6 +14,7 @@ A minimal Wear OS app for 24/7 glucose monitoring via LibreLinkUp API. Focuses o
 The app dynamically adjusts polling frequency to save battery while maintaining safety:
 - **1 min**: Default, or when near thresholds, or with steep trends (↑/↓).
 - **2, 5, or 10 min**: When glucose is stable (→) and far from thresholds.
+- **Capped below the no-data alarm**: the interval never exceeds the no-data threshold − 1 min (9 min with the default 10), so one failed poll cannot fire a false "no data" alarm. The no-data threshold cannot be set below 2 min.
 - **Slight Trend Multiplier**: Threshold distances are doubled (x2) when the trend is moving away or slightly towards a limit (↘/↗) to balance safety and power.
 
 ### 3. UX & Integration
