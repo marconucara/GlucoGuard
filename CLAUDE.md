@@ -26,6 +26,9 @@ The app dynamically adjusts polling frequency to save battery while maintaining 
 - **Battery Dialogs**: Standard `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` is often blocked/flickers. We bypass this by using `AlarmManager` + `SCHEDULE_EXACT_ALARM`.
 - **DND**: App respects system Do Not Disturb by switching to a "DND Profile" with stricter thresholds (Config.kt).
 
+## Parked Decisions
+- **Alarm vibration through DND** (`docs/parked/dnd-alarm-vibration.md`): analysis, risks and proposal. Parked by the owner on 2026-12-25; do not implement until reopened.
+
 ## Distribution (decided 2026-10-08)
 - **No Play Store**: The app will not be published on Google Play. Health-app policy requirements and technical limits outweigh the benefits.
 - **GitHub Releases**: Distributed as open source, with a signed release APK attached to GitHub Releases. Every release must be signed with the same keystore, or users have to uninstall before updating.
